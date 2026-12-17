@@ -9,4 +9,10 @@ You can use this code in anyway you want. I don't mind.
 **PROJECT STATUS**
 
 It is still being developed.
-Version: 0.0.1
+Version: 0.1.0
+
+**CHANGELOG**
+
+* Added basic rendering pipeline
+* First HLSL shader
+* Added new libraries to make adding new renders easier
