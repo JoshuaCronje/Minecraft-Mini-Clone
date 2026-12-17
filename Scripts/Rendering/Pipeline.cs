@@ -1,15 +1,19 @@
-﻿using MineCrap.Enums;
+﻿using System.Runtime.InteropServices;
+
 using SharpGen.Runtime;
+
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Mathematics;
 
+using MineCrap.Enums;
+
 namespace MineCrap.Rendering
 {
     internal class Pipeline : IDisposable
     {
-        private static List<RenderClass> classes;
+        private static List<RenderClass> classes = new();
         private const int maxStages = 2;
 
         internal static ID3D11Device device;
@@ -51,12 +55,14 @@ namespace MineCrap.Rendering
             );
             if (result.Failure) throw new Exception($"Error while creating DirectX variables; Result_Code: {result.Code}");
 
-            foreach (var renderClass in classes) CallRenderClassFunction(renderClass.Initialize, renderClass);
+            CallRenderClassInit();
         }
 
         internal static void Draw()
         {
-            foreach (var renderClass in classes) CallRenderClassFunction(renderClass.Draw, renderClass);
+            CallRenderClassDraw(true);
+
+            swapChain.Present(Program.vsync ? 1u : 0u);
         }
 
         internal static void AddRenderClass(RenderClass renderClass) => classes.Add(renderClass);
@@ -71,37 +77,57 @@ namespace MineCrap.Rendering
 
             for (int c = 0; c < classes.Count; c++)
             {
-                classes[c] = null;
+                classes[c] = null!;
             }
             classes.Clear();
         }
 
-        private static void CallRenderClassFunction(Action function, RenderClass renderClass)
+        private static void CallRenderClassInit()
+        {
+            foreach (var renderClass in classes) renderClass.Initialize();
+        }
+        private static void CallRenderClassDraw(bool skipUndefinedCheck = false)
         {
             for (int stage = 0; stage < maxStages; stage++)
             {
-                if (renderClass.hasBeenInitialized) continue;
-                if (renderClass.GetRenderRole() == RenderRoles.Undefined) continue;
+                foreach (var renderClass in classes)
+                {
+                    if (renderClass.GetRenderRole() == RenderRoles.Undefined && !skipUndefinedCheck) continue;
 
-                bool correct3DStage = stage == 0 && renderClass.GetRenderRole() == RenderRoles.ThreeDimensional;
-                bool correct2DStage = stage == 1 && renderClass.GetRenderRole() == RenderRoles.TwoDimensional;
+                    bool correct3DStage = stage == 0 && renderClass.GetRenderRole() == RenderRoles.ThreeDimensional;
+                    bool correct2DStage = stage == 1 && renderClass.GetRenderRole() == RenderRoles.TwoDimensional;
 
-                if (correct3DStage && !correct2DStage) function();
-                else if (correct2DStage && !correct3DStage) function();
+                    if (correct3DStage && !correct2DStage) renderClass.Draw();
+                    else if (correct2DStage && !correct3DStage) renderClass.Draw();
+                }
             }
         }
 
         internal abstract class RenderClass
         {
+            protected RenderClass(RenderRoles _role)
+            {
+                role = _role;
+            }
+
             private RenderRoles role = RenderRoles.Undefined;
-            internal bool hasBeenInitialized = false;
 
             protected Viewport viewport = GetDefaultViewport();
+
+            protected ID3D11VertexShader vertexShader;
+            protected ID3D11PixelShader pixelShader;
+
+            protected ID3D11Buffer constantBuffer;
+            protected ID3D11Buffer vertexBuffer;
+            protected ID3D11Buffer? indexBuffer;
+
+            protected ID3D11RasterizerState rasterizerState;
+
+            protected TopologyInfo topologyInfo = Topology.GetTopologyInfo();
 
             internal abstract void Initialize();
             internal abstract void Draw();
 
-            internal protected void SetRenderRole(RenderRoles _role) => role = _role;
             internal protected RenderRoles GetRenderRole() => role;
         }
     }

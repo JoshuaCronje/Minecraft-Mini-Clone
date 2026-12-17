@@ -1,5 +1,7 @@
 ﻿using MineCrap.ApplicationWnd;
+using MineCrap.Enums;
 using MineCrap.Rendering;
+using MineCrap.Rendering.Libararies;
 
 namespace MineCrap
 {
@@ -8,13 +10,16 @@ namespace MineCrap
         internal static uint width = 800;
         internal static uint height = 600;
 
+        internal static bool vsync = false;
+
         private static Window? currentWnd = null;
 
         private static void Main()
         {
-            var window = new Window();
+            currentWnd = new Window();
+            if (currentWnd == null) throw new ArgumentNullException("CurrentWND is null");
 
-            var renderer = new Renderer();
+            var renderer = new Renderer(RenderRoles.ThreeDimensional);
             Pipeline.AddRenderClass(renderer);
 
             Pipeline.Initialize();
@@ -22,7 +27,7 @@ namespace MineCrap
             bool running = true;
             while (running)
             {
-                if (!window.ProcessMessages())
+                if (!currentWnd.ProcessMessages())
                 {
                     running = false;
                     break;
@@ -31,7 +36,7 @@ namespace MineCrap
                 Pipeline.Draw();
             }
 
-            window = null;
+            currentWnd = null;
         }
 
         internal static Window GetWindow()

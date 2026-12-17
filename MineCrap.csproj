@@ -13,6 +13,11 @@
 	  <None Include="Assets\**\*.*">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
+	  <None Include="Shaders\**\*.*">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+
+	  <Folder Include="Scripts\Geometry\" />
   </ItemGroup>
   
   <ItemGroup>
@@ -28,5 +33,6 @@
     <PackageReference Include="Vortice.DXGI" Version="3.9.0" />
     <PackageReference Include="Vortice.Mathematics" Version="2.1.1" />
   </ItemGroup>
+ 
 
 </Project>
