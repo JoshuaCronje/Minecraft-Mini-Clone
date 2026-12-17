@@ -5,3 +5,7 @@ Obviously, this is not official. This is a simple Minecraft clone that I made to
 **DOWNLOADING**
 
 You can use this code in anyway you want. I don't mind.
+
+**PROJECT STATUS**
+It is still being developed.
+Version: 0.0.1
