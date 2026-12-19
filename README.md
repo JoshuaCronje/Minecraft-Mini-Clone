@@ -9,10 +9,13 @@ You can use this code in anyway you want. I don't mind.
 **PROJECT STATUS**
 
 It is still being developed.
-Version: 0.1.0
+Version: 0.2.0
 
 **CHANGELOG**
 
-* Added basic rendering pipeline
-* First HLSL shader
-* Added new libraries to make adding new renders easier
+* Camera
+* Movement
+* Textures (WIP, not finished)
+* The first cube render
+* Updated the renderer to allow for multiple cubes drawn (WIP, not tested)
+* Fixed sizing issues
