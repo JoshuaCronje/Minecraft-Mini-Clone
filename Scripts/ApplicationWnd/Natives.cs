@@ -18,7 +18,7 @@ namespace MineCrap.Win32Natives
         internal static extern ushort RegisterClassEx(ref WNDCLASSEX lpwcx);
 
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-        public static extern bool UnregisterClass(string lpClassName, IntPtr hInstance);
+        internal static extern bool UnregisterClass(string lpClassName, IntPtr hInstance);
 
         [DllImport("user32.dll", SetLastError = true)]
         internal static extern IntPtr LoadImage(IntPtr hInstance, string lpIconName, uint uType, int cxDesired, int cyDesired, uint fuLoad);
@@ -50,6 +50,9 @@ namespace MineCrap.Win32Natives
 
         [DllImport("user32.dll")]
         internal static extern IntPtr DispatchMessage(ref MSG lpMsg);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        internal static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
 
         [StructLayout(LayoutKind.Sequential)]
         internal struct RECT

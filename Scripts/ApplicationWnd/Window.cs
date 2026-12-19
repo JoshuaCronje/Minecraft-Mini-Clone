@@ -1,5 +1,7 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Numerics;
+using System.Runtime.InteropServices;
 
+using MineCrap.Rendering;
 using MineCrap.Win32Natives;
 
 namespace MineCrap.ApplicationWnd
@@ -11,7 +13,15 @@ namespace MineCrap.ApplicationWnd
         internal nint hInstance;
         internal nint hWnd;
 
+        internal nint windowDelegate = Marshal.GetFunctionPointerForDelegate<WndProcDelegate>(WndProc);
+
         private const string CLASS_NAME = "MineCrapWindowClass";
+
+        private static int previousMouseX = 0;
+        private static int previousMouseY = 0;
+
+        private static Vector2 mouseDelta = Vector2.Zero;
+        private static Vector2 mousePosition = Vector2.Zero;
 
         private Natives.WNDCLASSEX wndClass;
 
@@ -25,7 +35,7 @@ namespace MineCrap.ApplicationWnd
             wndClass.hCursor = Natives.LoadImage(nullPtr, "Assets/mine_crap.cur", Natives.IMAGE_CURSOR, 32, 32, Natives.LR_LOADFROMFILE);
             wndClass.hIcon = Natives.LoadImage(nullPtr, "Assets/mine_crap.ico", Natives.IMAGE_ICON, 32, 32, Natives.LR_LOADFROMFILE);
             wndClass.hIconSm = Natives.LoadImage(nullPtr, "Assets/mine_crap.ico", Natives.IMAGE_ICON, 16, 16, Natives.LR_LOADFROMFILE);
-            wndClass.lpfnWndProc = Marshal.GetFunctionPointerForDelegate<WndProcDelegate>(WndProc);
+            wndClass.lpfnWndProc = windowDelegate;
 
             Natives.RegisterClassEx(ref wndClass);
 
@@ -35,7 +45,7 @@ namespace MineCrap.ApplicationWnd
                 Top = 250,
             };
             rect.Right = rect.Left + (int)Program.width;
-            rect.Bottom = rect.Bottom + (int)Program.height;
+            rect.Bottom = rect.Top + (int)Program.height;
 
             Natives.AdjustWindowRect(ref rect, Natives.WS_OVERLAPPEDWINDOW, false);
 
@@ -60,10 +70,45 @@ namespace MineCrap.ApplicationWnd
                         Natives.PostQuitMessage(0);
                         return 0;
                     }
+                case 0x0005: // WM_RESIZE
+                    {
+                        if (wParam.ToInt64() == 1) return 0;
+
+                        Natives.GetClientRect(hWnd, out var rect);
+
+                        uint newWidth = (uint)(rect.Right - rect.Left);
+                        uint newHeight = (uint)(rect.Bottom - rect.Top);
+                        if (newWidth <= 0 || newHeight <= 0) return 0;
+
+                        Pipeline.Resize(newWidth, newHeight);
+                        return 0;
+                    }
+                case 0x0200: // WM_MOUSEMOVE
+                    {
+                        int x = (short)lParam.ToInt64();
+                        int y = (short)(lParam.ToInt64() >> 16);
+
+                        mouseDelta = new Vector2(previousMouseX - (float)x, previousMouseY - (float)y);
+                        mousePosition = new Vector2(x, y);
+
+                        previousMouseX = x;
+                        previousMouseY = y;
+
+                        return 0;
+                    }
             }
 
             return Natives.DefWindowProc(hWnd, msg, wParam, lParam);
         }
+
+        internal Vector2 GetMouseDelta()
+        {
+            var returningResult = mouseDelta;
+            mouseDelta = Vector2.Zero;
+
+            return returningResult;
+        }
+        internal Vector2 GetMousePosition() => mousePosition;
 
         internal bool ProcessMessages()
         {

@@ -16,8 +16,6 @@
 	  <None Include="Shaders\**\*.*">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-
-	  <Folder Include="Scripts\Geometry\" />
   </ItemGroup>
   
   <ItemGroup>
@@ -27,6 +25,7 @@
   </ItemGroup>
   
   <ItemGroup>
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
     <PackageReference Include="Vortice.D3DCompiler" Version="3.9.0" />
     <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
     <PackageReference Include="Vortice.DirectX" Version="3.9.0" />

@@ -1,18 +1,20 @@
 ﻿using MineCrap.ApplicationWnd;
+using MineCrap.Components;
 using MineCrap.Enums;
 using MineCrap.Rendering;
-using MineCrap.Rendering.Libararies;
+using System.Numerics;
 
 namespace MineCrap
 {
     internal class Program
     {
         internal static uint width = 800;
-        internal static uint height = 600;
+        internal static uint height = 400;
 
         internal static bool vsync = false;
 
         private static Window? currentWnd = null;
+        private static Camera? camera = null;
 
         private static void Main()
         {
@@ -21,8 +23,11 @@ namespace MineCrap
 
             var renderer = new Renderer(RenderRoles.ThreeDimensional);
             Pipeline.AddRenderClass(renderer);
-
             Pipeline.Initialize();
+
+            camera = new Camera(width, height, Vector3.Zero);
+
+            Time.Initialize();
 
             bool running = true;
             while (running)
@@ -34,6 +39,11 @@ namespace MineCrap
                 }
 
                 Pipeline.Draw();
+
+                Time.UpdateTime();
+
+                camera.Move();
+                camera.Rotate();
             }
 
             currentWnd = null;
@@ -43,6 +53,12 @@ namespace MineCrap
         {
             if (currentWnd == null) throw new ArgumentNullException("CurrentWND is null");
             else return currentWnd;
+        }
+
+        internal static Camera GetCamera()
+        {
+            if (camera == null) throw new ArgumentNullException("Camera is null");
+            else return camera;
         }
     }
 }

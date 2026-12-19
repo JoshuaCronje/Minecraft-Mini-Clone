@@ -17,5 +17,23 @@ namespace MineCrap.Rendering.Libararies
 
             rasterizerState = device.CreateRasterizerState(description);
         }
+
+        internal static void CreateSamplerState(ID3D11Device device, out ID3D11SamplerState samplerState)
+        {
+            var description = new SamplerDescription()
+            {
+                Filter = Filter.MinMagMipPoint,
+                AddressU = TextureAddressMode.Clamp,
+                AddressV = TextureAddressMode.Clamp,
+                AddressW = TextureAddressMode.Clamp,
+                ComparisonFunc = ComparisonFunction.Never,
+                MinLOD = 0f,
+                MaxLOD = float.MaxValue,
+                MipLODBias = 0,
+                MaxAnisotropy = 1
+            };
+
+            samplerState = device.CreateSamplerState(description);
+        }
     }
 }

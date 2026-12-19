@@ -1,6 +1,4 @@
-﻿using System.Runtime.InteropServices;
-
-using SharpGen.Runtime;
+﻿using SharpGen.Runtime;
 
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
@@ -8,6 +6,7 @@ using Vortice.DXGI;
 using Vortice.Mathematics;
 
 using MineCrap.Enums;
+using MineCrap.Rendering.Libararies;
 
 namespace MineCrap.Rendering
 {
@@ -60,9 +59,23 @@ namespace MineCrap.Rendering
 
         internal static void Draw()
         {
-            CallRenderClassDraw(true);
+            CallRenderClassDraw();
 
             swapChain.Present(Program.vsync ? 1u : 0u);
+        }
+
+        internal static void Resize(uint newWidth, uint newHeight)
+        {
+            if (swapChain == null) return;
+
+            Program.width = newWidth;
+            Program.height = newHeight;
+
+            CallRenderClassResize();
+
+            swapChain.ResizeBuffers(0, newWidth, newHeight);
+
+            CallRenderClassPostResize();
         }
 
         internal static void AddRenderClass(RenderClass renderClass) => classes.Add(renderClass);
@@ -86,14 +99,20 @@ namespace MineCrap.Rendering
         {
             foreach (var renderClass in classes) renderClass.Initialize();
         }
-        private static void CallRenderClassDraw(bool skipUndefinedCheck = false)
+        private static void CallRenderClassResize()
+        {
+            foreach (var renderClass in classes) renderClass.Resize();
+        }
+        private static void CallRenderClassPostResize()
+        {
+            foreach (var renderClass in classes) renderClass.UpdatePostResize();
+        }
+        private static void CallRenderClassDraw()
         {
             for (int stage = 0; stage < maxStages; stage++)
             {
                 foreach (var renderClass in classes)
                 {
-                    if (renderClass.GetRenderRole() == RenderRoles.Undefined && !skipUndefinedCheck) continue;
-
                     bool correct3DStage = stage == 0 && renderClass.GetRenderRole() == RenderRoles.ThreeDimensional;
                     bool correct2DStage = stage == 1 && renderClass.GetRenderRole() == RenderRoles.TwoDimensional;
 
@@ -121,12 +140,27 @@ namespace MineCrap.Rendering
             protected ID3D11Buffer vertexBuffer;
             protected ID3D11Buffer? indexBuffer;
 
-            protected ID3D11RasterizerState rasterizerState;
+            protected ID3D11RenderTargetView renderTargetView;
 
-            protected TopologyInfo topologyInfo = Topology.GetTopologyInfo();
+            protected ID3D11InputLayout inputLayout;
+
+            protected ID3D11RasterizerState rasterizerState;
 
             internal abstract void Initialize();
             internal abstract void Draw();
+
+            internal virtual void Resize()
+            {
+                context.OMSetRenderTargets((ID3D11RenderTargetView?)null!);
+                renderTargetView.Dispose();
+            }
+            internal virtual void UpdatePostResize()
+            {
+                ResourceViewLibrary.CreateRenderTargetView(Pipeline.swapChain, out renderTargetView);
+
+                viewport = new Viewport(0, 0, Program.width, Program.height);
+                context.RSSetViewport(viewport);
+            }
 
             internal protected RenderRoles GetRenderRole() => role;
         }

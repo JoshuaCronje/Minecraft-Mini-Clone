@@ -1,8 +1,7 @@
-﻿using MineCrap.Enums;
-
-using Vortice.D3DCompiler;
+﻿using Vortice.D3DCompiler;
 using Vortice.Direct3D11;
-using static MineCrap.Rendering.Libararies.ShaderLibrary;
+
+using MineCrap.Enums;
 
 namespace MineCrap.Rendering.Libararies
 {
